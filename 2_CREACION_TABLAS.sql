@@ -1,139 +1,188 @@
---------------------------------------------------------
--- SCRIPT DE CREACIÓN DE TABLAS Y RESTRICCIONES
--- CASO DE ESTUDIO: SUBASTA DE FLORES
---------------------------------------------------------
-
--- 1. PAÍS (Debe ir de primera porque otras tablas dependen de ella)
-CREATE TABLE PAIS (
-    id          NUMBER(5) CONSTRAINT pk_pais PRIMARY KEY,
-    nombre      VARCHAR2(70) NOT NULL
-);
-
--- 2. CASA SUBASTADORA (David + Foreign Key a PAIS)
-CREATE TABLE CASA_SUBASTADORA (
-    id          NUMBER(5) CONSTRAINT pk_casa_subastadora PRIMARY KEY,
-    nombre      VARCHAR2(70) NOT NULL,
-    id_pais     NUMBER(5) NOT NULL,
-    CONSTRAINT fk_casa_pais FOREIGN KEY (id_pais) REFERENCES PAIS(id)
-);
-
--- 3. FLOR DE CORTE (Tabla de David)
-CREATE TABLE FLOR_CORTE (
-    id              NUMBER(6) CONSTRAINT pk_flor_corte PRIMARY KEY,
-    nombre_comun    VARCHAR2(60) NOT NULL,
-    genero_especie  VARCHAR2(70) NOT NULL,
-    etimologia      VARCHAR2(250) NOT NULL,
-    colores         VARCHAR2(150) NOT NULL,
-    temperatura     NUMBER(3,1) NOT NULL
-);
-
--- 4. FLORISTERÍA (Tabla de David)
-CREATE TABLE FLORISTERIA (
-    id          NUMBER(6) CONSTRAINT pk_floristeria PRIMARY KEY,
-    nombre      VARCHAR2(70) NOT NULL,
-    email       VARCHAR2(50) NOT NULL
-);
-
--- 5. PRODUCTOR (Asignada a ti + FK a PAIS)
-CREATE TABLE PRODUCTOR (
-    id          NUMBER(6) CONSTRAINT pk_productor PRIMARY KEY,
-    nombre      VARCHAR2(80) NOT NULL,
-    pagina_web  VARCHAR2(120),
-    direccion   VARCHAR2(200) NOT NULL,
-    id_pais     NUMBER(5) NOT NULL,
-    CONSTRAINT fk_prod_pais FOREIGN KEY (id_pais) REFERENCES PAIS(id)
-);
-
--- 6. CONTACTO COMPRADOR (Asignada a ti + FK a FLORISTERIA)
+-- Ejecutar con usuario MERCADO_INT_FLORES  
+ ALTER SESSION SET CURRENT_SCHEMA= MERCADO_INT_FLORES;
+ --------------------------------------------------------
+--  CONTACTO COMPRADOR
+-------------------------------------------------------- 
 CREATE TABLE CONTACTO_COMPRADOR (
-    id              NUMBER(6) CONSTRAINT pk_contacto PRIMARY KEY,
-    nombre          VARCHAR2(50) NOT NULL,
-    apellido        VARCHAR2(50) NOT NULL,
-    doc_identidad   VARCHAR2(20) NOT NULL,
-    id_floristeria  NUMBER(6) NOT NULL,
-    CONSTRAINT fk_cont_flor FOREIGN KEY (id_floristeria) REFERENCES FLORISTERIA(id)
-);
+    ID_FLORISTERIA  NUMBER(6) NOT NULL,
+    ID              NUMBER(6) NOT NULL,
+    
+    NOMBRE          VARCHAR2(50) NOT NULL,
+    APELLIDO        VARCHAR2(50) NOT NULL,
+    DOC_IDENTIDAD   VARCHAR2(20) NOT NULL,
+    CONSTRAINT PK_CONTAC_COMPRADOR PRIMARY KEY(ID_FLORISTERIA, ID )
+    );
 
--- 7. AFILIADO (Asignada a ti: relación N a M entre Floristería y Casa Subastadora)
+ --------------------------------------------------------
+-- FLORISTERIA
+--------------------------------------------------------
+  CREATE TABLE FLORISTERIA
+   (    ID NUMBER(6)  CONSTRAINT PK_FLORISTERIA PRIMARY KEY, 
+        NOMBRE VARCHAR2(70) NOT NULL , 
+        EMAIL VARCHAR2(50) NOT NULL 
+   );
+
+--------------------------------------------------------
+--  AFILIADO
+-------------------------------------------------------- 
 CREATE TABLE AFILIADO (
-    id_floristeria      NUMBER(6) NOT NULL,
-    id_casa_subastadora NUMBER(5) NOT NULL,
-    fecha_afiliacion    DATE DEFAULT SYSDATE NOT NULL,
-    CONSTRAINT pk_afiliado PRIMARY KEY (id_floristeria, id_casa_subastadora),
-    CONSTRAINT fk_afiliado_flor FOREIGN KEY (id_floristeria) REFERENCES FLORISTERIA(id),
-    CONSTRAINT fk_afiliado_casa FOREIGN KEY (id_casa_subastadora) REFERENCES CASA_SUBASTADORA(id)
-);
+    ID_FLORISTERIA      NUMBER(6) NOT NULL,
+    ID_CASA_SUBASTADORA NUMBER(5) NOT NULL,
+    
+    FECHA_AFILIACION    DATE DEFAULT SYSDATE NOT NULL, 
+    CONSTRAINT PK_AFILIADO PRIMARY KEY(ID_FLORISTERIA, ID_CASA_SUBASTADORA)
+    );
+    
+ --------------------------------------------------------
+--  CASA_SUBASTADORA
+--------------------------------------------------------
+  CREATE TABLE CASA_SUBASTADORA (
+        ID NUMBER(5) CONSTRAINT PK_CASA_SUBASTADORA PRIMARY KEY, 
+    
+        ID_PAIS NUMBER(5) NOT NULL,
+    
+        NOMBRE VARCHAR2(70) NOT NULL 
+    );
 
--- 8. CATÁLOGO DEL PRODUCTOR (Asignada a ti + FKs a PRODUCTOR y FLOR_CORTE)
+------------------------------------------------------
+--  PAIS
+--------------------------------------------------------
+  CREATE TABLE PAIS
+   (	ID NUMBER(5) CONSTRAINT PK_PAIS PRIMARY KEY, 
+    
+        NOMBRE VARCHAR2(70) NOT NULL CONSTRAINT UNIQUE_PAIS_NOMBRE UNIQUE);
+        
+--------------------------------------------------------
+--  FLOR_CORTE
+--------------------------------------------------------
+  CREATE TABLE FLOR_CORTE
+   (	ID NUMBER(5) CONSTRAINT PK_FLOR_CORTE PRIMARY KEY, 
+    
+        NOMBRE_COMUN VARCHAR2(60) NOT NULL , 
+        GENERO_ESPECIE VARCHAR2(70) NOT NULL , 
+        ETIMOLOGIA VARCHAR2(250) NOT NULL , 
+        COLORES VARCHAR2(150) NOT NULL , 
+        TEMPERATURA NUMBER(3,1) NOT NULL 
+   );
+
+
+--------------------------------------------------------
+--  PRODUCTOR
+-------------------------------------------------------- 
+CREATE TABLE PRODUCTOR (
+    ID          NUMBER(6) CONSTRAINT PK_PRODUCTOR PRIMARY KEY,
+    
+    ID_PAIS     NUMBER(5) NOT NULL,
+    
+    NOMBRE      VARCHAR2(80) NOT NULL,
+    PAGINA_WEB  VARCHAR2(120) NOT NULL, 
+    DIRECCION   VARCHAR2(200) NOT NULL
+);
+    
+--------------------------------------------------------
+--  CATALOGO PRODUCTOR
+-------------------------------------------------------- 
 CREATE TABLE CATALOGO_PRODUCTOR (
-    cod_ubn         NUMBER(8) NOT NULL,
-    id_productor    NUMBER(6) NOT NULL,
-    id_flor         NUMBER(6) NOT NULL,
-    nombre_propio   VARCHAR2(80) NOT NULL,
-    descripcion     VARCHAR2(255),
-    CONSTRAINT pk_cat_productor PRIMARY KEY (cod_ubn, id_productor),
-    CONSTRAINT fk_cat_prod FOREIGN KEY (id_productor) REFERENCES PRODUCTOR(id),
-    CONSTRAINT fk_cat_flor FOREIGN KEY (id_flor) REFERENCES FLOR_CORTE(id)
+    ID_FLOR         NUMBER(5) NOT NULL,
+    ID_PRODUCTOR    NUMBER(6) NOT NULL,
+    COD_VBN         NUMBER(8) NOT NULL,    
+    
+    NOMBRE_PROPIO   VARCHAR2(80) NOT NULL,
+    DESCRIPCION     VARCHAR2(255), 
+    
+    CONSTRAINT PK_CAT_PROD PRIMARY KEY (ID_FLOR, ID_PRODUCTOR, COD_VBN)
 );
-
--- 9. CONTRATO (Productor - Casa Subastadora, incluye renovación recursiva)
+--------------------------------------------------------
+--  CONTRATO
+-------------------------------------------------------- 
 CREATE TABLE CONTRATO (
-    numero                  NUMBER(8) CONSTRAINT pk_contrato PRIMARY KEY,
-    produccion_total        NUMBER(10) NOT NULL,
-    clasificacion           VARCHAR2(30) NOT NULL,
-    fecha_emision           DATE DEFAULT SYSDATE NOT NULL,
-    cancelado               VARCHAR2(2) DEFAULT 'NO' NOT NULL CONSTRAINT chk_cont_canc CHECK (cancelado IN ('SI', 'NO')),
-    id_productor            NUMBER(6) NOT NULL,
-    id_casa_subastadora     NUMBER(5) NOT NULL,
-    num_contrato_renovado   NUMBER(8),
-    CONSTRAINT fk_cont_prod FOREIGN KEY (id_productor) REFERENCES PRODUCTOR(id),
-    CONSTRAINT fk_cont_casa FOREIGN KEY (id_casa_subastadora) REFERENCES CASA_SUBASTADORA(id),
-    CONSTRAINT fk_cont_renov FOREIGN KEY (num_contrato_renovado) REFERENCES CONTRATO(numero)
-);
+    ID_CASA_SUBASTADORA     NUMBER(5) NOT NULL,
+    ID_PRODUCTOR            NUMBER(6) NOT NULL,
+    NUMERO                  NUMBER(8) NOT NULL,
+        
+    PRODUCCION_TOTAL        NUMBER(10) NOT NULL,
+    CLASIFICACION           VARCHAR2(7) NOT NULL CONSTRAINT CHK_CONT_CLASIF CHECK (CLASIFICACION IN ('CA','CB','CC','CG','KA')),
+    FECHA_EMISION           DATE DEFAULT SYSDATE NOT NULL,
+    
+    CANCELADO               VARCHAR2(2) CONSTRAINT CHK_CONT_CANC CHECK (CANCELADO IN ('SI', 'NO')),
+    NUM_CONTRATO_RENOVADO   NUMBER(8),
 
--- 10. DETALLE DEL CONTRATO (Relaciona el Contrato con el Catálogo)
+    
+    CONSTRAINT PK_CONTRATO PRIMARY KEY (ID_CASA_SUBASTADORA, ID_PRODUCTOR, NUMERO)
+    );
+
+--------------------------------------------------------
+--  DETALLE CONTRATO
+-------------------------------------------------------- 
 CREATE TABLE DETALLE_CONTRATO (
-    id_detalle      NUMBER(8) CONSTRAINT pk_det_contrato PRIMARY KEY,
-    numero_contrato NUMBER(8) NOT NULL,
-    cod_ubn         NUMBER(8) NOT NULL,
-    id_productor    NUMBER(6) NOT NULL,
-    cantidad        NUMBER(8) NOT NULL,
-    CONSTRAINT fk_det_contrato FOREIGN KEY (numero_contrato) REFERENCES CONTRATO(numero),
-    CONSTRAINT fk_det_catalogo FOREIGN KEY (cod_ubn, id_productor) REFERENCES CATALOGO_PRODUCTOR(cod_ubn, id_productor)
-);
+    ID_PRODUCTOR    NUMBER(6) NOT NULL,
+    ID_CASA_SUBASTADORA     NUMBER(5) NOT NULL,
+    ID_FLOR_CORTE NUMBER(5) NOT NULL ,
+    COD_VBN_CATALOGO         NUMBER(8) NOT NULL,
+    NUMERO_CONTRATO NUMBER(8) NOT NULL,
+    
+    CANTIDAD        NUMBER(8) NOT NULL, 
+    
+    CONSTRAINT PK_DETALLE_CONTRATO PRIMARY KEY (ID_PRODUCTOR, ID_CASA_SUBASTADORA, ID_FLOR_CORTE , COD_VBN_CATALOGO, NUMERO_CONTRATO)
+    );
 
--- 11. FACTURA DE COMPRA (Emitida al comprador afiliado)
-CREATE TABLE FACTURA_COMPRA (
-    numero                  NUMBER(8) CONSTRAINT pk_factura PRIMARY KEY,
-    fecha_compra_subasta    DATE DEFAULT SYSDATE NOT NULL,
-    monto_total             NUMBER(12,2) DEFAULT 0 NOT NULL,
-    envio                   VARCHAR2(2) DEFAULT 'NO' CONSTRAINT chk_fact_envio CHECK (envio IN ('SI', 'NO')),
-    id_floristeria          NUMBER(6) NOT NULL,
-    id_casa_subastadora     NUMBER(5) NOT NULL,
-    CONSTRAINT fk_factura_afiliado FOREIGN KEY (id_floristeria, id_casa_subastadora) 
-        REFERENCES AFILIADO(id_floristeria, id_casa_subastadora)
-);
-
--- 12. LOTE SUBASTADO (Flores puestas en subasta)
-CREATE TABLE LOTE_SUBASTADO (
-    numero          NUMBER(8) CONSTRAINT pk_lote PRIMARY KEY,
-    cantidad        NUMBER(8) NOT NULL,
-    precio_inicial  NUMBER(10,2) NOT NULL,
-    precio_final    NUMBER(10,2),
-    bi              VARCHAR2(20),
-    fecha_subasta   DATE NOT NULL,
-    id_detalle      NUMBER(8) NOT NULL,
-    numero_factura  NUMBER(8),
-    CONSTRAINT fk_lote_detalle FOREIGN KEY (id_detalle) REFERENCES DETALLE_CONTRATO(id_detalle),
-    CONSTRAINT fk_lote_factura FOREIGN KEY (numero_factura) REFERENCES FACTURA_COMPRA(numero)
-);
-
--- 13. PAGOS Y MULTAS (Sanciones a contratos)
+--------------------------------------------------------
+--  PAGOS_MULTA
+--------------------------------------------------------
 CREATE TABLE PAGOS_MULTA (
-    id              NUMBER(8) CONSTRAINT pk_pagos_multa PRIMARY KEY,
-    fecha_pago      DATE DEFAULT SYSDATE NOT NULL,
-    monto           NUMBER(10,2) NOT NULL,
-    tipo            VARCHAR2(50) NOT NULL,
-    numero_contrato NUMBER(8) NOT NULL,
-    CONSTRAINT fk_multa_contrato FOREIGN KEY (numero_contrato) REFERENCES CONTRATO(numero)
+
+    ID_PRODUCTOR    NUMBER(6) NOT NULL,
+    ID_CASA_SUBASTADORA     NUMBER(5) NOT NULL,
+    NUMERO_CONTRATO NUMBER(8) NOT NULL,
+    ID              NUMBER(8) NOT NULL,
+    
+    FECHA_PAGO      DATE DEFAULT SYSDATE NOT NULL,
+    MONTO           NUMBER(10,2) NOT NULL,
+    TIPO            VARCHAR2(15) NOT NULL CONSTRAINT CHK_PAGOS_MULTA_TIPO CHECK (TIPO IN ('Multa','Membresia','Comision')),
+    
+    CONSTRAINT PK_PAGOS_MULTA PRIMARY KEY (ID_PRODUCTOR, ID_CASA_SUBASTADORA, NUMERO_CONTRATO, ID)
+);
+
+--------------------------------------------------------
+--  LOTE SUBASTADO
+-------------------------------------------------------- 
+CREATE TABLE LOTE_SUBASTADO (
+    NUMERO_FACTURA  NUMBER(8) NOT NULL, 
+    NUMERO          NUMBER(9)NOT NULL,
+    
+    ID_PRODUCTOR    NUMBER(6) NOT NULL,
+    ID_CASA_SUBASTADORA     NUMBER(5) NOT NULL,
+    ID_FLOR_CORTE NUMBER(5) NOT NULL ,
+    COD_VBN_CATALOGO         NUMBER(8) NOT NULL,
+    NUMERO_CONTRATO NUMBER(8) NOT NULL,
+    
+    
+    
+    
+    CANTIDAD        NUMBER(8) NOT NULL,
+    PRECIO_INICIAL  NUMBER(10,2) NOT NULL,
+    BI              NUMBER(3,2) NOT NULL CONSTRAINT CHK_LOTE_BI CHECK(BI BETWEEN 0.5 AND 1), 
+    PRECIO_FINAL    NUMBER(10,2) NOT NULL,
+    FECHA_SUBASTA   DATE NOT NULL,
+    
+    
+    CONSTRAINT PK_LOTE PRIMARY KEY (NUMERO_FACTURA, NUMERO)
+);
+
+
+--------------------------------------------------------
+--  FACTURA COMPRA
+-------------------------------------------------------- 
+CREATE TABLE FACTURA_COMPRA (
+    NUMERO                  NUMBER(8) CONSTRAINT PK_FACTURA PRIMARY KEY,
+    
+    ID_FLORISTERIA          NUMBER(6) NOT NULL,
+    ID_CASA_SUBASTADORA     NUMBER(5) NOT NULL,
+
+
+
+    FECHA_COMPRA_SUBASTA    DATE DEFAULT SYSDATE NOT NULL,
+    MONTO_TOTAL             NUMBER(10,2) DEFAULT 0 NOT NULL,
+    
+    ENVIO VARCHAR2(2) CONSTRAINT CHK_FACT_ENVIO CHECK (ENVIO IN ('SI', 'NO'))
 );
