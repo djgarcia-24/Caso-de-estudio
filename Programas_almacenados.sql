@@ -148,24 +148,6 @@ BEGIN
 END;
 /
 
-CREATE OR REPLACE FUNCTION CONTRATO_YA_RENOVADO (
-  CONTRATO_NUMERO  IN CONTRATO.NUMERO%TYPE
-) RETURN BOOLEAN IS
-  CANTIDAD_RENOVACIONES NUMBER;
-BEGIN
-/*select traera todos los contratos donde se tenga referencia a el numero en el argumento,comprobando si ya fue renovado*/
-  SELECT COUNT(*) INTO CANTIDAD_RENOVACIONES
-    FROM CONTRATO
-   WHERE NUM_CONTRATO_RENOVADO = CONTRATO_NUMERO;
-
-  RETURN CANTIDAD_RENOVACIONES > 0;
-END;
-/
-
-
-
-
-
 CREATE OR REPLACE PROCEDURE RENOVAR_CONTRATO (
   CONTRATO_NUMERO_ORIGINAL      IN CONTRATO.NUMERO%TYPE) IS
     /*la variable contrato original tendra toda la estructura y datos del contrato original*/
@@ -178,11 +160,7 @@ BEGIN
   IF CONTRATO_CANCELADO(CONTRATO_NUMERO_ORIGINAL) THEN
     RAISE_APPLICATION_ERROR(-20012, 'No se puede renovar un contrato cancelado.');
   END IF;
-  /*si un contrato ya fue renovado dara error*/
-    IF CONTRATO_YA_RENOVADO(CONTRATO_NUMERO_ORIGINAL) THEN
-    RAISE_APPLICATION_ERROR(-20033, 'No se puede renovar un contrato ya renovado, debe renovar su ultima version.');
-  END IF;
-  
+
     IF DIAS_FALTANTES(CONTRATO_NUMERO_ORIGINAL) > 0 THEN
     RAISE_APPLICATION_ERROR(-20113, 'No se pueden renovar contratos sin vencer.');
   END IF;
