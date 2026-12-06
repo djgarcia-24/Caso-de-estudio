@@ -1,0 +1,261 @@
+<!-- Created with Jaspersoft Studio version 7.0.8.final using JasperReports Library version 7.0.8-6f896111  -->
+<jasperReport name="Ficha_Productor" language="java" pageWidth="595" pageHeight="842" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="79cc2a66-7dc5-42d0-a495-00141f84c571">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="DataAdapter.jrdax"/>
+	<parameter name="P_ID_PRODUCTOR" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[1]]></defaultValueExpression>
+	</parameter>
+	<query language="SQL"><![CDATA[SELECT
+    pr.ID AS ID_PRODUCTOR,
+    pr.NOMBRE AS NOMBRE_PRODUCTOR,
+    pa.NOMBRE AS PAIS_PRODUCTOR,
+    pr.PAGINA_WEB,
+    pr.DIRECCION,
+    NVL((
+        SELECT LISTAGG(
+            'Contrato #' || c.NUMERO || ' - ' || cs.NOMBRE ||
+            ' (' || c.CLASIFICACION || ' | Prod: ' || c.PRODUCCION_TOTAL || ' | ' ||
+            CASE WHEN c.CANCELADO = 'SI' THEN 'CANCELADO'
+                 WHEN DIAS_FALTANTES(c.NUMERO) = 0 THEN 'VENCIDO'
+                 ELSE 'VIGENTE (' || DIAS_FALTANTES(c.NUMERO) || ' dias)' END || ')',
+            CHR(10)
+        ) WITHIN GROUP (ORDER BY c.NUMERO)
+        FROM CONTRATO c
+        JOIN CASA_SUBASTADORA cs ON cs.ID = c.ID_CASA_SUBASTADORA
+        WHERE c.ID_PRODUCTOR = pr.ID
+    ), 'Sin contratos registrados') AS CONTRATOS_INFO,
+    cp.COD_VBN,
+    fc.NOMBRE_COMUN AS FLOR,
+    fc.GENERO_ESPECIE,
+    fc.COLORES,
+    fc.TEMPERATURA,
+    cp.NOMBRE_PROPIO AS VARIEDAD,
+    NVL(cp.DESCRIPCION, 'Sin descripcion') AS DESCRIPCION_CATALOGO
+FROM PRODUCTOR pr
+JOIN PAIS pa
+    ON pa.ID = pr.ID_PAIS
+LEFT JOIN CATALOGO_PRODUCTOR cp
+    ON cp.ID_PRODUCTOR = pr.ID
+LEFT JOIN FLOR_CORTE fc
+    ON fc.ID = cp.ID_FLOR
+WHERE pr.ID = $P{P_ID_PRODUCTOR}
+ORDER BY cp.COD_VBN]]></query>
+	<field name="ID_PRODUCTOR" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="ID_PRODUCTOR"/>
+		<property name="com.jaspersoft.studio.field.label" value="ID_PRODUCTOR"/>
+	</field>
+	<field name="NOMBRE_PRODUCTOR" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="NOMBRE_PRODUCTOR"/>
+		<property name="com.jaspersoft.studio.field.label" value="NOMBRE_PRODUCTOR"/>
+	</field>
+	<field name="PAIS_PRODUCTOR" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="PAIS_PRODUCTOR"/>
+		<property name="com.jaspersoft.studio.field.label" value="PAIS_PRODUCTOR"/>
+	</field>
+	<field name="PAGINA_WEB" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="PAGINA_WEB"/>
+		<property name="com.jaspersoft.studio.field.label" value="PAGINA_WEB"/>
+	</field>
+	<field name="DIRECCION" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="DIRECCION"/>
+		<property name="com.jaspersoft.studio.field.label" value="DIRECCION"/>
+	</field>
+	<field name="CONTRATOS_INFO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="CONTRATOS_INFO"/>
+		<property name="com.jaspersoft.studio.field.label" value="CONTRATOS_INFO"/>
+	</field>
+	<field name="COD_VBN" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="COD_VBN"/>
+		<property name="com.jaspersoft.studio.field.label" value="COD_VBN"/>
+	</field>
+	<field name="FLOR" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="FLOR"/>
+		<property name="com.jaspersoft.studio.field.label" value="FLOR"/>
+	</field>
+	<field name="GENERO_ESPECIE" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="GENERO_ESPECIE"/>
+		<property name="com.jaspersoft.studio.field.label" value="GENERO_ESPECIE"/>
+	</field>
+	<field name="COLORES" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="COLORES"/>
+		<property name="com.jaspersoft.studio.field.label" value="COLORES"/>
+	</field>
+	<field name="TEMPERATURA" class="java.math.BigDecimal">
+		<property name="com.jaspersoft.studio.field.name" value="TEMPERATURA"/>
+		<property name="com.jaspersoft.studio.field.label" value="TEMPERATURA"/>
+	</field>
+	<field name="VARIEDAD" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="VARIEDAD"/>
+		<property name="com.jaspersoft.studio.field.label" value="VARIEDAD"/>
+	</field>
+	<field name="DESCRIPCION_CATALOGO" class="java.lang.String">
+		<property name="com.jaspersoft.studio.field.name" value="DESCRIPCION_CATALOGO"/>
+		<property name="com.jaspersoft.studio.field.label" value="DESCRIPCION_CATALOGO"/>
+	</field>
+	<variable name="V_TOTAL_FLORES" calculation="Count" class="java.lang.Integer">
+		<expression><![CDATA[$F{COD_VBN}]]></expression>
+	</variable>
+	<background splitType="Stretch"/>
+	<title height="185" splitType="Stretch">
+		<element kind="rectangle" uuid="7306cec5-d762-4a16-b047-ad42c0d18c93" x="0" y="0" width="555" height="60" backcolor="#006699" mode="Opaque" stretchType="NoStretch">
+			<pen lineWidth="0.0"/>
+		</element>
+		<element kind="staticText" uuid="4fa9ba6b-00dc-491b-a007-5be77acd2c08" x="10" y="10" width="340" height="40" forecolor="#FFFFFF" backcolor="#FFFFFF" bold="true">
+			<property name="com.jaspersoft.studio.unit.height" value="pixel"/>
+			<text><![CDATA[MERCADO INTERNACIONAL DE FLORES ]]></text>
+		</element>
+		<element kind="textField" uuid="d3eed7e9-a69c-45e3-b816-a565b7a72d03" x="480" y="30" width="120" height="30" forecolor="#FFFFFF" fontSize="18.0">
+			<expression><![CDATA["ID #" + $F{ID_PRODUCTOR}]]></expression>
+		</element>
+		<element kind="staticText" uuid="5d6ee635-3ad5-499c-a233-a3509f8ba4fd" x="10" y="25" width="340" height="40" forecolor="#FFFFFF" fontSize="20.0" bold="true">
+			<text><![CDATA[FICHA DEL PRODUCTOR]]></text>
+		</element>
+		<element kind="frame" uuid="397bf3d8-e6e3-49cd-aa18-96550b21ecc6" x="10" y="65" width="265" height="108" backcolor="#F8FAFC" mode="Opaque">
+			<box padding="1">
+				<pen lineColor="#C5D5E4"/>
+			</box>
+			<element kind="staticText" uuid="5f022971-62fa-4a72-b8fd-defbf89edaac" x="0" y="0" width="245" height="14" forecolor="#006699" backcolor="#FFFFFF" fontSize="9.0" bold="true">
+				<text><![CDATA[DATOS DEL PRODUCTOR]]></text>
+			</element>
+			<element kind="textField" uuid="1b5a3ec1-3ac5-4c13-a9b1-6cdf7705c62c" x="10" y="26" width="245" height="16" fontSize="9.0" bold="true">
+				<expression><![CDATA[$F{NOMBRE_PRODUCTOR}]]></expression>
+			</element>
+			<element kind="textField" uuid="21b6ff92-e91c-448c-8f4b-a6b2ad8746c6" x="10" y="49" width="245" height="14" fontSize="9.0">
+				<expression><![CDATA["Pais: " + $F{PAIS_PRODUCTOR}]]></expression>
+			</element>
+			<element kind="textField" uuid="4a79a796-b3b1-49b1-ad13-668d49edc649" x="10" y="62" width="245" height="14" fontSize="9.0">
+				<expression><![CDATA["Web: " + $F{PAGINA_WEB}]]></expression>
+			</element>
+			<element kind="textField" uuid="e6a480db-23d8-4534-9803-5ae3d8eddc0f" x="10" y="78" width="245" height="22" fontSize="9.0" textAdjust="StretchHeight">
+				<expression><![CDATA["Direc: " + $F{DIRECCION}]]></expression>
+			</element>
+		</element>
+		<element kind="frame" uuid="ec99795d-95a7-4b66-908e-9ca3265ec1a7" x="290" y="65" width="265" height="108" backcolor="#F8FAFC" mode="Opaque">
+			<box padding="1">
+				<pen lineColor="#C5D5E4"/>
+			</box>
+			<element kind="staticText" uuid="75b264aa-711b-46c8-b939-10ba5a5dc67f" x="0" y="1" width="245" height="14" forecolor="#006699" fontSize="9.0" bold="true">
+				<text><![CDATA[CONTRATOS REGISTRADOS]]></text>
+			</element>
+			<element kind="textField" uuid="bed9797f-3f71-4d99-9c53-4d4003c53f75" x="10" y="26" width="245" height="74" fontSize="8.5" textAdjust="StretchHeight">
+				<expression><![CDATA[$F{CONTRATOS_INFO}]]></expression>
+			</element>
+		</element>
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</title>
+	<columnHeader height="24" splitType="Stretch">
+		<element kind="staticText" uuid="39d0fc0d-d569-45cf-99eb-5cecc3e0c269" x="0" y="0" width="62" height="24" forecolor="#FFFFFF" backcolor="#006699" mode="Opaque">
+			<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="05267c56-056e-4537-ad2d-d84b82c1be9f"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<text><![CDATA[COD_VBN]]></text>
+		</element>
+		<element kind="staticText" uuid="6fd53d2f-4f90-4fe9-a239-7881c58459ca" x="62" y="0" width="75" height="24" forecolor="#FFFFFF" backcolor="#006699" mode="Opaque" fontSize="9.0" bold="true" hTextAlign="Justified">
+			<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="e6644fb8-37f4-44d7-bba5-80c555db1408"/>
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<text><![CDATA[FLOR]]></text>
+		</element>
+		<element kind="staticText" uuid="453ef70f-bfdc-41cc-bd1b-7fb9804e8c10" x="137" y="0" width="98" height="24" forecolor="#FFFFFF" backcolor="#006699" mode="Opaque" fontSize="9.0" bold="true" hTextAlign="Justified">
+			<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="255b60e9-4461-4a05-9389-9be21449f0b2"/>
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<text><![CDATA[VARIEDAD]]></text>
+		</element>
+		<element kind="staticText" uuid="8322fdc3-ac38-41e4-b9f6-27397a5ea3c3" x="235" y="0" width="120" height="24" forecolor="#FFFFFF" backcolor="#006699" mode="Opaque" fontSize="9.0" bold="true" hTextAlign="Justified">
+			<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="9a1a450f-a9e5-4619-a74b-6e91e87ebc98"/>
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<text><![CDATA[COLORES]]></text>
+		</element>
+		<element kind="staticText" uuid="5df4409f-5eeb-4c6e-b607-da90e632843e" x="355" y="0" width="42" height="24" forecolor="#FFFFFF" backcolor="#006699" mode="Opaque" fontSize="9.0" bold="true" hTextAlign="Justified">
+			<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="525033f0-ef2b-4b4e-a9d4-f7b61bebeb8a"/>
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<text><![CDATA[TEMPERATURA]]></text>
+		</element>
+		<element kind="staticText" uuid="7efe7bc8-ec6a-4c47-97ce-cbdbc8802cbc" x="397" y="0" width="158" height="24" forecolor="#FFFFFF" backcolor="#006699" mode="Opaque" fontSize="9.0" bold="true" hTextAlign="Justified">
+			<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="25af650b-f1e9-4d73-9b2e-b4aa338afe8e"/>
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<text><![CDATA[DESCRIPCION_CATALOGO]]></text>
+		</element>
+		<property name="com.jaspersoft.studio.unit.height" value="px"/>
+	</columnHeader>
+	<detail>
+		<band height="22" splitType="Stretch">
+			<element kind="textField" uuid="b4e48d89-4339-41e0-a94f-3f7482428723" x="0" y="0" width="62" height="22" fontSize="8.5" textAdjust="StretchHeight">
+				<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="05267c56-056e-4537-ad2d-d84b82c1be9f"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<expression><![CDATA[$F{COD_VBN}]]></expression>
+			</element>
+			<element kind="textField" uuid="2ef1c8c1-e036-4c93-acc8-41b4610efef6" x="62" y="0" width="75" height="22" fontSize="8.5" textAdjust="StretchHeight">
+				<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="e6644fb8-37f4-44d7-bba5-80c555db1408"/>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<expression><![CDATA[$F{FLOR}]]></expression>
+			</element>
+			<element kind="textField" uuid="436e51cc-5f5b-417e-870b-9011c87ad2c6" x="137" y="0" width="98" height="22" fontSize="8.5" textAdjust="StretchHeight">
+				<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="255b60e9-4461-4a05-9389-9be21449f0b2"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<expression><![CDATA[$F{VARIEDAD}]]></expression>
+			</element>
+			<element kind="textField" uuid="b8affb3e-d5e9-4fb1-94ef-61fc8b0b6256" x="235" y="0" width="120" height="22" fontSize="8.5" textAdjust="StretchHeight">
+				<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="9a1a450f-a9e5-4619-a74b-6e91e87ebc98"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<expression><![CDATA[$F{COLORES}]]></expression>
+			</element>
+			<element kind="textField" uuid="69a36781-2bad-4b9a-80ea-06e8dfc5bd94" x="355" y="0" width="42" height="22" fontSize="8.5" textAdjust="StretchHeight">
+				<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="525033f0-ef2b-4b4e-a9d4-f7b61bebeb8a"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<expression><![CDATA[$F{TEMPERATURA}]]></expression>
+			</element>
+			<element kind="textField" uuid="59a0cdf2-cd4d-459c-8d17-8ddbde93e9e6" x="397" y="0" width="158" height="22" fontSize="8.5" textAdjust="StretchHeight">
+				<property name="com.jaspersoft.studio.spreadsheet.connectionID" value="25af650b-f1e9-4d73-9b2e-b4aa338afe8e"/>
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<expression><![CDATA[$F{DESCRIPCION_CATALOGO}]]></expression>
+			</element>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+		</band>
+	</detail>
+	<pageFooter height="54" splitType="Stretch"/>
+	<summary height="221" splitType="Stretch">
+		<element kind="frame" uuid="f4179cd6-d420-4721-af2d-8702765512a6" x="325" y="8" width="230" height="28" backcolor="#F8FAFC" mode="Opaque">
+			<property name="com.jaspersoft.studio.unit.x" value="px"/>
+			<property name="com.jaspersoft.studio.unit.y" value="px"/>
+			<property name="com.jaspersoft.studio.unit.width" value="px"/>
+			<property name="com.jaspersoft.studio.unit.height" value="px"/>
+			<box padding="1">
+				<pen lineColor="#006699"/>
+			</box>
+			<element kind="staticText" uuid="7aec095e-8d81-4575-b2a1-0a9ef2d35ed9" x="8" y="4" width="160" height="20" fontSize="9.5">
+				<property name="com.jaspersoft.studio.unit.x" value="px"/>
+				<property name="com.jaspersoft.studio.unit.y" value="px"/>
+				<property name="com.jaspersoft.studio.unit.width" value="px"/>
+				<property name="com.jaspersoft.studio.unit.height" value="px"/>
+				<text><![CDATA[Total de flores en catalogo ]]></text>
+			</element>
+		</element>
+	</summary>
+</jasperReport>

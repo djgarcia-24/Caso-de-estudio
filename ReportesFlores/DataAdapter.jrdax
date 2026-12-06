@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<jdbcDataAdapter class="net.sf.jasperreports.data.jdbc.JdbcDataAdapterImpl">
+	<name>MERCADO_ORACLE</name>
+	<classpath>C:\sqldeveloper\sqldeveloper\lib\ojdbc11.jar</classpath>
+	<driver>oracle.jdbc.driver.OracleDriver</driver>
+	<username>MERCADO_INT_FLORES</username>
+	<password>FLORES</password>
+	<url>jdbc:oracle:thin:@//localhost:1521/orcl</url>
+	<database></database>
+	<savePassword>true</savePassword>
+	<serverAddress></serverAddress>
+</jdbcDataAdapter>

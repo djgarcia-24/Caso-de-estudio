@@ -1,0 +1,246 @@
+<!-- Created with Jaspersoft Studio version 7.0.8.final using JasperReports Library version 7.0.8-6f896111  -->
+<jasperReport name="Factura_Compra" language="java" pageWidth="595" pageHeight="842" whenNoDataType="NoDataSection" columnWidth="555" leftMargin="20" rightMargin="20" topMargin="20" bottomMargin="20" uuid="c72f96d9-38c2-435f-af49-97a4a2b29c57">
+	<property name="com.jaspersoft.studio.data.sql.tables" value=""/>
+	<property name="com.jaspersoft.studio.data.defaultdataadapter" value="DataAdapter.jrdax"/>
+	<style name="Title" forecolor="#FFFFFF" fontName="SansSerif" fontSize="20.0" bold="true"/>
+	<style name="SubTitle" forecolor="#E6F2FA" fontName="SansSerif" fontSize="11.0" bold="false"/>
+	<style name="Column header" forecolor="#FFFFFF" backcolor="#006699" fontName="SansSerif" fontSize="9.0" bold="true"/>
+	<style name="Detail" mode="Transparent" fontName="SansSerif" fontSize="9.0"/>
+	<style name="Row" mode="Transparent" fontName="SansSerif">
+		<conditionalStyle mode="Opaque" backcolor="#F2F6FA">
+			<conditionExpression><![CDATA[$V{REPORT_COUNT} % 2 == 0]]></conditionExpression>
+		</conditionalStyle>
+	</style>
+	<parameter name="P_NUM_FACTURA" class="java.lang.Integer">
+		<defaultValueExpression><![CDATA[1]]></defaultValueExpression>
+	</parameter>
+	<query language="SQL"><![CDATA[SELECT
+    f.NUMERO AS NUMERO_FACTURA,
+    f.FECHA_COMPRA_SUBASTA,
+    f.ENVIO,
+    f.MONTO_TOTAL,
+    fl.NOMBRE AS NOMBRE_FLORISTERIA,
+    fl.EMAIL AS EMAIL_FLORISTERIA,
+    cs.NOMBRE AS CASA_SUBASTADORA,
+    pa.NOMBRE AS PAIS_CASA,
+    l.NUMERO AS NUMERO_LOTE,
+    l.FECHA_SUBASTA,
+    l.NUMERO_CONTRATO,
+    cp.COD_VBN,
+    cp.NOMBRE_PROPIO AS VARIEDAD,
+    fc.NOMBRE_COMUN AS FLOR,
+    pr.NOMBRE AS PRODUCTOR,
+    l.CANTIDAD,
+    l.PRECIO_INICIAL,
+    l.BI,
+    l.PRECIO_FINAL,
+    (l.CANTIDAD * l.PRECIO_FINAL) AS SUBTOTAL_LOTE
+FROM FACTURA_COMPRA f
+JOIN AFILIADO a
+    ON a.ID_FLORISTERIA = f.ID_FLORISTERIA
+   AND a.ID_CASA_SUBASTADORA = f.ID_CASA_SUBASTADORA
+JOIN FLORISTERIA fl
+    ON fl.ID = a.ID_FLORISTERIA
+JOIN CASA_SUBASTADORA cs
+    ON cs.ID = a.ID_CASA_SUBASTADORA
+JOIN PAIS pa
+    ON pa.ID = cs.ID_PAIS
+JOIN LOTE_SUBASTADO l
+    ON l.NUMERO_FACTURA = f.NUMERO
+JOIN CATALOGO_PRODUCTOR cp
+    ON cp.ID_FLOR = l.ID_FLOR_CORTE
+   AND cp.ID_PRODUCTOR = l.ID_PRODUCTOR
+   AND cp.COD_VBN = l.COD_VBN_CATALOGO
+JOIN FLOR_CORTE fc
+    ON fc.ID = cp.ID_FLOR
+JOIN PRODUCTOR pr
+    ON pr.ID = cp.ID_PRODUCTOR
+WHERE f.NUMERO = $P{P_NUM_FACTURA}
+ORDER BY l.NUMERO]]></query>
+	<field name="NUMERO_FACTURA" class="java.math.BigDecimal"/>
+	<field name="FECHA_COMPRA_SUBASTA" class="java.sql.Timestamp"/>
+	<field name="ENVIO" class="java.lang.String"/>
+	<field name="MONTO_TOTAL" class="java.math.BigDecimal"/>
+	<field name="NOMBRE_FLORISTERIA" class="java.lang.String"/>
+	<field name="EMAIL_FLORISTERIA" class="java.lang.String"/>
+	<field name="CASA_SUBASTADORA" class="java.lang.String"/>
+	<field name="PAIS_CASA" class="java.lang.String"/>
+	<field name="NUMERO_LOTE" class="java.math.BigDecimal"/>
+	<field name="FECHA_SUBASTA" class="java.sql.Timestamp"/>
+	<field name="NUMERO_CONTRATO" class="java.math.BigDecimal"/>
+	<field name="COD_VBN" class="java.math.BigDecimal"/>
+	<field name="VARIEDAD" class="java.lang.String"/>
+	<field name="FLOR" class="java.lang.String"/>
+	<field name="PRODUCTOR" class="java.lang.String"/>
+	<field name="CANTIDAD" class="java.math.BigDecimal"/>
+	<field name="PRECIO_INICIAL" class="java.math.BigDecimal"/>
+	<field name="BI" class="java.math.BigDecimal"/>
+	<field name="PRECIO_FINAL" class="java.math.BigDecimal"/>
+	<field name="SUBTOTAL_LOTE" class="java.math.BigDecimal"/>
+	<variable name="V_SUBTOTAL" calculation="Sum" class="java.math.BigDecimal">
+		<expression><![CDATA[$F{SUBTOTAL_LOTE}]]></expression>
+	</variable>
+	<title height="168" splitType="Stretch">
+		<element kind="frame" uuid="29f958b3-9df5-4ee0-905e-9fd33029926f" x="-20" y="-20" width="595" height="68" backcolor="#006699" mode="Opaque">
+			<element kind="staticText" uuid="a1b2c3d4-1111-4000-8000-000000000001" x="20" y="10" width="350" height="18" forecolor="#CCE6F5" fontName="SansSerif" fontSize="11.0" bold="true">
+				<text><![CDATA[MERCADO INTERNACIONAL DE FLORES]]></text>
+			</element>
+			<element kind="staticText" uuid="cf1fabd8-9376-4a95-a65d-c762a7404011" x="20" y="28" width="320" height="30" fontSize="22.0" style="Title">
+				<text><![CDATA[FACTURA DE COMPRA]]></text>
+			</element>
+			<element kind="textField" uuid="a1b2c3d4-1111-4000-8000-000000000002" x="370" y="18" width="205" height="32" forecolor="#FFFFFF" fontName="SansSerif" fontSize="18.0" bold="true" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA["N° " + $F{NUMERO_FACTURA}]]></expression>
+			</element>
+		</element>
+		<element kind="rectangle" uuid="a1b2c3d4-1111-4000-8000-000000000003" x="0" y="56" width="272" height="100" backcolor="#F8FAFC" mode="Opaque">
+			<pen lineWidth="0.75" lineColor="#C5D5E4"/>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1111-4000-8000-000000000004" x="10" y="63" width="252" height="14" forecolor="#006699" fontName="SansSerif" fontSize="9.0" bold="true">
+			<text><![CDATA[CASA SUBASTADORA]]></text>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1111-4000-8000-000000000005" x="10" y="80" width="252" height="18" fontName="SansSerif" fontSize="10.0" textAdjust="StretchHeight" bold="true">
+			<expression><![CDATA[$F{CASA_SUBASTADORA}]]></expression>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1111-4000-8000-000000000006" x="10" y="102" width="252" height="14" fontName="SansSerif" fontSize="9.0">
+			<expression><![CDATA["País: " + $F{PAIS_CASA}]]></expression>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1111-4000-8000-000000000007" x="10" y="118" width="252" height="14" fontName="SansSerif" fontSize="9.0" pattern="dd/MM/yyyy">
+			<expression><![CDATA["Fecha de compra: " + new java.text.SimpleDateFormat("dd/MM/yyyy").format($F{FECHA_COMPRA_SUBASTA})]]></expression>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1111-4000-8000-000000000008" x="10" y="134" width="252" height="14" fontName="SansSerif" fontSize="9.0">
+			<expression><![CDATA["Envío incluido: " + ($F{ENVIO} != null ? $F{ENVIO} : "NO")]]></expression>
+		</element>
+		<element kind="rectangle" uuid="a1b2c3d4-1111-4000-8000-000000000009" x="283" y="56" width="272" height="100" backcolor="#F8FAFC" mode="Opaque">
+			<pen lineWidth="0.75" lineColor="#C5D5E4"/>
+		</element>
+		<element kind="staticText" uuid="a1b2c3d4-1111-4000-8000-000000000010" x="293" y="63" width="252" height="14" forecolor="#006699" fontName="SansSerif" fontSize="9.0" bold="true">
+			<text><![CDATA[FACTURADO A (FLORISTERÍA)]]></text>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1111-4000-8000-000000000011" x="293" y="80" width="252" height="18" fontName="SansSerif" fontSize="10.0" textAdjust="StretchHeight" bold="true">
+			<expression><![CDATA[$F{NOMBRE_FLORISTERIA}]]></expression>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1111-4000-8000-000000000012" x="293" y="102" width="252" height="14" fontName="SansSerif" fontSize="9.0" textAdjust="StretchHeight">
+			<expression><![CDATA["Email: " + $F{EMAIL_FLORISTERIA}]]></expression>
+		</element>
+		<element kind="textField" uuid="a1b2c3d4-1111-4000-8000-000000000013" x="293" y="122" width="252" height="14" fontName="SansSerif" fontSize="9.0">
+			<expression><![CDATA["Factura N°: " + $F{NUMERO_FACTURA}]]></expression>
+		</element>
+	</title>
+	<columnHeader height="24" splitType="Stretch">
+		<element kind="frame" uuid="793d06e1-d7cc-4d62-ad99-d289a8ce0026" x="0" y="0" width="555" height="24" backcolor="#006699" mode="Opaque">
+			<element kind="staticText" uuid="b1000001-0000-4000-8000-000000000001" x="0" y="0" width="34" height="24" forecolor="#FFFFFF" fontName="SansSerif" fontSize="8.5" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[Lote]]></text>
+			</element>
+			<element kind="staticText" uuid="b1000001-0000-4000-8000-000000000002" x="34" y="0" width="56" height="24" forecolor="#FFFFFF" fontName="SansSerif" fontSize="8.5" bold="true" hTextAlign="Center" vTextAlign="Middle">
+				<text><![CDATA[Cód. VBN]]></text>
+			</element>
+			<element kind="staticText" uuid="b1000001-0000-4000-8000-000000000003" x="90" y="0" width="72" height="24" forecolor="#FFFFFF" fontName="SansSerif" fontSize="8.5" bold="true" vTextAlign="Middle">
+				<box leftPadding="3"/>
+				<text><![CDATA[Flor]]></text>
+			</element>
+			<element kind="staticText" uuid="b1000001-0000-4000-8000-000000000004" x="162" y="0" width="88" height="24" forecolor="#FFFFFF" fontName="SansSerif" fontSize="8.5" bold="true" vTextAlign="Middle">
+				<box leftPadding="3"/>
+				<text><![CDATA[Variedad]]></text>
+			</element>
+			<element kind="staticText" uuid="b1000001-0000-4000-8000-000000000005" x="250" y="0" width="105" height="24" forecolor="#FFFFFF" fontName="SansSerif" fontSize="8.5" bold="true" vTextAlign="Middle">
+				<box leftPadding="3"/>
+				<text><![CDATA[Productor]]></text>
+			</element>
+			<element kind="staticText" uuid="b1000001-0000-4000-8000-000000000006" x="355" y="0" width="55" height="24" forecolor="#FFFFFF" fontName="SansSerif" fontSize="8.5" bold="true" hTextAlign="Right" vTextAlign="Middle">
+				<box rightPadding="4"/>
+				<text><![CDATA[Cant.]]></text>
+			</element>
+			<element kind="staticText" uuid="b1000001-0000-4000-8000-000000000007" x="410" y="0" width="65" height="24" forecolor="#FFFFFF" fontName="SansSerif" fontSize="8.5" bold="true" hTextAlign="Right" vTextAlign="Middle">
+				<box rightPadding="4"/>
+				<text><![CDATA[P. Final]]></text>
+			</element>
+			<element kind="staticText" uuid="b1000001-0000-4000-8000-000000000008" x="475" y="0" width="80" height="24" forecolor="#FFFFFF" fontName="SansSerif" fontSize="8.5" bold="true" hTextAlign="Right" vTextAlign="Middle">
+				<box rightPadding="4"/>
+				<text><![CDATA[Subtotal]]></text>
+			</element>
+		</element>
+	</columnHeader>
+	<detail>
+		<band height="20" splitType="Stretch">
+			<element kind="frame" uuid="dec77cf2-1014-4b3e-9934-7f0c65a83bce" x="0" y="0" width="555" height="20" style="Row">
+				<element kind="textField" uuid="c1000001-0000-4000-8000-000000000001" x="0" y="0" width="34" height="19" fontName="SansSerif" fontSize="8.5" hTextAlign="Center" vTextAlign="Middle">
+					<expression><![CDATA[$F{NUMERO_LOTE}]]></expression>
+				</element>
+				<element kind="textField" uuid="c1000001-0000-4000-8000-000000000002" x="34" y="0" width="56" height="19" fontName="SansSerif" fontSize="8.5" hTextAlign="Center" vTextAlign="Middle">
+					<expression><![CDATA[$F{COD_VBN}]]></expression>
+				</element>
+				<element kind="textField" uuid="c1000001-0000-4000-8000-000000000003" x="90" y="0" width="72" height="19" fontName="SansSerif" fontSize="8.5" textAdjust="StretchHeight" vTextAlign="Middle">
+					<box leftPadding="3"/>
+					<expression><![CDATA[$F{FLOR}]]></expression>
+				</element>
+				<element kind="textField" uuid="c1000001-0000-4000-8000-000000000004" x="162" y="0" width="88" height="19" fontName="SansSerif" fontSize="8.5" textAdjust="StretchHeight" vTextAlign="Middle">
+					<box leftPadding="3"/>
+					<expression><![CDATA[$F{VARIEDAD}]]></expression>
+				</element>
+				<element kind="textField" uuid="c1000001-0000-4000-8000-000000000005" x="250" y="0" width="105" height="19" fontName="SansSerif" fontSize="8.5" textAdjust="StretchHeight" vTextAlign="Middle">
+					<box leftPadding="3"/>
+					<expression><![CDATA[$F{PRODUCTOR}]]></expression>
+				</element>
+				<element kind="textField" uuid="c1000001-0000-4000-8000-000000000006" x="355" y="0" width="55" height="19" fontName="SansSerif" fontSize="8.5" pattern="#,##0" hTextAlign="Right" vTextAlign="Middle">
+					<box rightPadding="4"/>
+					<expression><![CDATA[$F{CANTIDAD}]]></expression>
+				</element>
+				<element kind="textField" uuid="c1000001-0000-4000-8000-000000000007" x="410" y="0" width="65" height="19" fontName="SansSerif" fontSize="8.5" pattern="$#,##0.00" hTextAlign="Right" vTextAlign="Middle">
+					<box rightPadding="4"/>
+					<expression><![CDATA[$F{PRECIO_FINAL}]]></expression>
+				</element>
+				<element kind="textField" uuid="c1000001-0000-4000-8000-000000000008" x="475" y="0" width="80" height="19" fontName="SansSerif" fontSize="8.5" pattern="$#,##0.00" bold="true" hTextAlign="Right" vTextAlign="Middle">
+					<box rightPadding="4"/>
+					<expression><![CDATA[$F{SUBTOTAL_LOTE}]]></expression>
+				</element>
+				<element kind="line" uuid="1f2efa15-468e-4870-8f24-1cb1eda2034d" x="0" y="19" width="555" height="1" positionType="FixRelativeToBottom">
+					<pen lineWidth="0.5" lineColor="#DCE4EC"/>
+				</element>
+			</element>
+		</band>
+	</detail>
+	<pageFooter height="22" splitType="Stretch">
+		<element kind="frame" uuid="21b8ec89-3912-4f38-b1d2-846c348d496b" x="0" y="4" width="555" height="18" backcolor="#006699" mode="Opaque">
+			<element kind="textField" uuid="2a75ce15-0152-4154-9a45-a23c6a9d3107" x="8" y="0" width="240" height="18" forecolor="#FFFFFF" fontName="SansSerif" fontSize="8.5" pattern="dd/MM/yyyy HH:mm" vTextAlign="Middle">
+				<expression><![CDATA[new java.util.Date()]]></expression>
+			</element>
+			<element kind="textField" uuid="c50a7647-9d9b-4145-89d7-15adb353fac4" x="415" y="0" width="95" height="18" forecolor="#FFFFFF" fontName="SansSerif" fontSize="8.5" hTextAlign="Right" vTextAlign="Middle">
+				<expression><![CDATA["Página " + $V{PAGE_NUMBER} + " de"]]></expression>
+			</element>
+			<element kind="textField" uuid="2f1f4647-386f-4ee9-b3b1-779c70fd7960" x="510" y="0" width="38" height="18" forecolor="#FFFFFF" fontName="SansSerif" fontSize="8.5" evaluationTime="Report" vTextAlign="Middle">
+				<expression><![CDATA[" " + $V{PAGE_NUMBER}]]></expression>
+			</element>
+		</element>
+	</pageFooter>
+	<summary height="90" splitType="Stretch">
+		<element kind="rectangle" uuid="d1000001-0000-4000-8000-000000000001" x="295" y="12" width="260" height="72" backcolor="#F8FAFC" mode="Opaque">
+			<pen lineWidth="1.0" lineColor="#006699"/>
+		</element>
+		<element kind="staticText" uuid="d1000001-0000-4000-8000-000000000002" x="305" y="18" width="135" height="16" fontName="SansSerif" fontSize="9.0" bold="true" vTextAlign="Middle">
+			<text><![CDATA[Subtotal de Lotes:]]></text>
+		</element>
+		<element kind="textField" uuid="d1000001-0000-4000-8000-000000000003" x="440" y="18" width="105" height="16" fontName="SansSerif" fontSize="9.0" pattern="$#,##0.00" bold="true" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA[$V{V_SUBTOTAL}]]></expression>
+		</element>
+		<element kind="staticText" uuid="d1000001-0000-4000-8000-000000000004" x="305" y="36" width="135" height="16" fontName="SansSerif" fontSize="9.0" vTextAlign="Middle">
+			<text><![CDATA[Envío:]]></text>
+		</element>
+		<element kind="textField" uuid="d1000001-0000-4000-8000-000000000005" x="440" y="36" width="105" height="16" fontName="SansSerif" fontSize="9.0" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA[$F{ENVIO} != null ? $F{ENVIO} : "NO"]]></expression>
+		</element>
+		<element kind="line" uuid="d1000001-0000-4000-8000-000000000006" x="305" y="55" width="240" height="1">
+			<pen lineWidth="1.0" lineColor="#006699"/>
+		</element>
+		<element kind="staticText" uuid="d1000001-0000-4000-8000-000000000007" x="305" y="60" width="135" height="18" forecolor="#006699" fontName="SansSerif" fontSize="10.5" bold="true" vTextAlign="Middle">
+			<text><![CDATA[TOTAL FACTURA:]]></text>
+		</element>
+		<element kind="textField" uuid="d1000001-0000-4000-8000-000000000008" x="440" y="60" width="105" height="18" forecolor="#006699" fontName="SansSerif" fontSize="10.5" pattern="$#,##0.00" bold="true" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA[$F{MONTO_TOTAL}]]></expression>
+		</element>
+	</summary>
+	<noData height="60">
+		<element kind="staticText" uuid="e1000001-0000-4000-8000-000000000001" x="0" y="15" width="555" height="30" forecolor="#CC0000" fontName="SansSerif" fontSize="12.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[No se encontraron datos para el número de factura indicado.]]></text>
+		</element>
+	</noData>
+</jasperReport>
