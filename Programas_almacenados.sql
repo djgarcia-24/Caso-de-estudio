@@ -146,13 +146,14 @@ END;
 
 --procedimiento para insertar contratos de manera comoda, con las validaciones internas necesarias 
 CREATE OR REPLACE PROCEDURE INSERTAR_CONTRATO_NUEVO (
+    NUEVO_NUMERO IN CONTRATO.NUMERO%TYPE, 
   CONTRATO_ID_PRODUCTOR          IN CONTRATO.ID_PRODUCTOR%TYPE,
   CONTRATO_ID_CASA_SUBASTADORA   IN CONTRATO.ID_CASA_SUBASTADORA%TYPE,
   PORCENTAJE_DE_PRODUCCION               IN CONTRATO.PRODUCCION_TOTAL%TYPE,
   CLASIFICACION         IN CONTRATO.CLASIFICACION%TYPE,
   MONTO IN NUMBER, 
   CONTRATO_FECHA_EMISION         IN CONTRATO.FECHA_EMISION%TYPE DEFAULT SYSDATE 
-)AS NUMERO_NUEVO  CONTRATO.NUMERO%TYPE;
+)AS 
 BEGIN 
   -- Si el productor ya tiene un contrato activo y no tiene clasificacion cg en el contrato original, no se acepta el contrato 
   IF CONTRATOS_ACTIVOS(CONTRATO_ID_PRODUCTOR) THEN
@@ -173,7 +174,6 @@ BEGIN
           RAISE_APPLICATION_ERROR(  -20088, 'El contrato tiene clasificacion CG pero ya tiene un contrato con esta casa subastadora');
     END IF; 
 
-    NUEVO_NUMERO:= SEQ_CONTRATO.NEXTVAL;
 
   -- Si cumple con todo se inserta el contrato
   INSERT INTO CONTRATO (    ID_CASA_SUBASTADORA,    ID_PRODUCTOR,    NUMERO,    PRODUCCION_TOTAL,    CLASIFICACION,    FECHA_EMISION,    CANCELADO,    NUM_CONTRATO_RENOVADO) 
@@ -222,12 +222,12 @@ END;
 /
 
 CREATE OR REPLACE PROCEDURE RENOVAR_CONTRATO (
+
+NUMERO_CONTRATO_NUEVO IN CONTRATO.NUMERO%TYPE, 
   CONTRATO_NUMERO_ORIGINAL      IN CONTRATO.NUMERO%TYPE, 
   MONTO IN NUMBER ) IS
     /*la variable contrato original tendra toda la estructura y datos del contrato original*/
   CONTRATO_ORIGINAL      CONTRATO%ROWTYPE;
-NUMERO_CONTRATO_NUEVO CONTRATO.NUMERO%TYPE;
-
 
 BEGIN
   -- Si el contrato original esta cancelado, no se renovara
@@ -250,7 +250,6 @@ BEGIN
          END IF; 
 
    
-   NUMERO_CONTRATO_NUEVO :=     SEQ_CONTRATO.NEXTVAL;
 
 
   -- Se inserta el contrato renovado con toda la informacion del contrato anterior
