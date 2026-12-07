@@ -45,15 +45,15 @@ JOIN CASA_SUBASTADORA cs
     ON cs.ID = a.ID_CASA_SUBASTADORA
 JOIN PAIS pa
     ON pa.ID = cs.ID_PAIS
-JOIN LOTE_SUBASTADO l
+LEFT JOIN LOTE_SUBASTADO l
     ON l.NUMERO_FACTURA = f.NUMERO
-JOIN CATALOGO_PRODUCTOR cp
+LEFT JOIN CATALOGO_PRODUCTOR cp
     ON cp.ID_FLOR = l.ID_FLOR_CORTE
    AND cp.ID_PRODUCTOR = l.ID_PRODUCTOR
    AND cp.COD_VBN = l.COD_VBN_CATALOGO
-JOIN FLOR_CORTE fc
+LEFT JOIN FLOR_CORTE fc
     ON fc.ID = cp.ID_FLOR
-JOIN PRODUCTOR pr
+LEFT JOIN PRODUCTOR pr
     ON pr.ID = cp.ID_PRODUCTOR
 WHERE f.NUMERO = $P{P_NUM_FACTURA}
 ORDER BY l.NUMERO]]></query>
@@ -163,33 +163,33 @@ ORDER BY l.NUMERO]]></query>
 	<detail>
 		<band height="20" splitType="Stretch">
 			<element kind="frame" uuid="dec77cf2-1014-4b3e-9934-7f0c65a83bce" x="0" y="0" width="555" height="20" style="Row">
-				<element kind="textField" uuid="c1000001-0000-4000-8000-000000000001" x="0" y="0" width="34" height="19" fontName="SansSerif" fontSize="8.5" hTextAlign="Center" vTextAlign="Middle">
+				<element kind="textField" uuid="c1000001-0000-4000-8000-000000000001" x="0" y="0" width="34" height="19" fontName="SansSerif" fontSize="8.5" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
 					<expression><![CDATA[$F{NUMERO_LOTE}]]></expression>
 				</element>
-				<element kind="textField" uuid="c1000001-0000-4000-8000-000000000002" x="34" y="0" width="56" height="19" fontName="SansSerif" fontSize="8.5" hTextAlign="Center" vTextAlign="Middle">
+				<element kind="textField" uuid="c1000001-0000-4000-8000-000000000002" x="34" y="0" width="56" height="19" fontName="SansSerif" fontSize="8.5" blankWhenNull="true" hTextAlign="Center" vTextAlign="Middle">
 					<expression><![CDATA[$F{COD_VBN}]]></expression>
 				</element>
-				<element kind="textField" uuid="c1000001-0000-4000-8000-000000000003" x="90" y="0" width="72" height="19" fontName="SansSerif" fontSize="8.5" textAdjust="StretchHeight" vTextAlign="Middle">
+				<element kind="textField" uuid="c1000001-0000-4000-8000-000000000003" x="90" y="0" width="72" height="19" fontName="SansSerif" fontSize="8.5" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle">
 					<box leftPadding="3"/>
 					<expression><![CDATA[$F{FLOR}]]></expression>
 				</element>
-				<element kind="textField" uuid="c1000001-0000-4000-8000-000000000004" x="162" y="0" width="88" height="19" fontName="SansSerif" fontSize="8.5" textAdjust="StretchHeight" vTextAlign="Middle">
+				<element kind="textField" uuid="c1000001-0000-4000-8000-000000000004" x="162" y="0" width="88" height="19" fontName="SansSerif" fontSize="8.5" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle">
 					<box leftPadding="3"/>
 					<expression><![CDATA[$F{VARIEDAD}]]></expression>
 				</element>
-				<element kind="textField" uuid="c1000001-0000-4000-8000-000000000005" x="250" y="0" width="105" height="19" fontName="SansSerif" fontSize="8.5" textAdjust="StretchHeight" vTextAlign="Middle">
+				<element kind="textField" uuid="c1000001-0000-4000-8000-000000000005" x="250" y="0" width="105" height="19" fontName="SansSerif" fontSize="8.5" textAdjust="StretchHeight" blankWhenNull="true" vTextAlign="Middle">
 					<box leftPadding="3"/>
 					<expression><![CDATA[$F{PRODUCTOR}]]></expression>
 				</element>
-				<element kind="textField" uuid="c1000001-0000-4000-8000-000000000006" x="355" y="0" width="55" height="19" fontName="SansSerif" fontSize="8.5" pattern="#,##0" hTextAlign="Right" vTextAlign="Middle">
+				<element kind="textField" uuid="c1000001-0000-4000-8000-000000000006" x="355" y="0" width="55" height="19" fontName="SansSerif" fontSize="8.5" pattern="#,##0" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle">
 					<box rightPadding="4"/>
 					<expression><![CDATA[$F{CANTIDAD}]]></expression>
 				</element>
-				<element kind="textField" uuid="c1000001-0000-4000-8000-000000000007" x="410" y="0" width="65" height="19" fontName="SansSerif" fontSize="8.5" pattern="$#,##0.00" hTextAlign="Right" vTextAlign="Middle">
+				<element kind="textField" uuid="c1000001-0000-4000-8000-000000000007" x="410" y="0" width="65" height="19" fontName="SansSerif" fontSize="8.5" pattern="€#,##0.00" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle">
 					<box rightPadding="4"/>
 					<expression><![CDATA[$F{PRECIO_FINAL}]]></expression>
 				</element>
-				<element kind="textField" uuid="c1000001-0000-4000-8000-000000000008" x="475" y="0" width="80" height="19" fontName="SansSerif" fontSize="8.5" pattern="$#,##0.00" bold="true" hTextAlign="Right" vTextAlign="Middle">
+				<element kind="textField" uuid="c1000001-0000-4000-8000-000000000008" x="475" y="0" width="80" height="19" fontName="SansSerif" fontSize="8.5" pattern="€#,##0.00" bold="true" blankWhenNull="true" hTextAlign="Right" vTextAlign="Middle">
 					<box rightPadding="4"/>
 					<expression><![CDATA[$F{SUBTOTAL_LOTE}]]></expression>
 				</element>
@@ -219,8 +219,8 @@ ORDER BY l.NUMERO]]></query>
 		<element kind="staticText" uuid="d1000001-0000-4000-8000-000000000002" x="305" y="18" width="135" height="16" fontName="SansSerif" fontSize="9.0" bold="true" vTextAlign="Middle">
 			<text><![CDATA[Subtotal de Lotes:]]></text>
 		</element>
-		<element kind="textField" uuid="d1000001-0000-4000-8000-000000000003" x="440" y="18" width="105" height="16" fontName="SansSerif" fontSize="9.0" pattern="$#,##0.00" bold="true" hTextAlign="Right" vTextAlign="Middle">
-			<expression><![CDATA[$V{V_SUBTOTAL}]]></expression>
+		<element kind="textField" uuid="d1000001-0000-4000-8000-000000000003" x="440" y="18" width="105" height="16" fontName="SansSerif" fontSize="9.0" pattern="€#,##0.00" bold="true" hTextAlign="Right" vTextAlign="Middle">
+			<expression><![CDATA[$V{V_SUBTOTAL} != null ? $V{V_SUBTOTAL} : java.math.BigDecimal.ZERO]]></expression>
 		</element>
 		<element kind="staticText" uuid="d1000001-0000-4000-8000-000000000004" x="305" y="36" width="135" height="16" fontName="SansSerif" fontSize="9.0" vTextAlign="Middle">
 			<text><![CDATA[Envío:]]></text>
@@ -234,13 +234,13 @@ ORDER BY l.NUMERO]]></query>
 		<element kind="staticText" uuid="d1000001-0000-4000-8000-000000000007" x="305" y="60" width="135" height="18" forecolor="#006699" fontName="SansSerif" fontSize="10.5" bold="true" vTextAlign="Middle">
 			<text><![CDATA[TOTAL FACTURA:]]></text>
 		</element>
-		<element kind="textField" uuid="d1000001-0000-4000-8000-000000000008" x="440" y="60" width="105" height="18" forecolor="#006699" fontName="SansSerif" fontSize="10.5" pattern="$#,##0.00" bold="true" hTextAlign="Right" vTextAlign="Middle">
+		<element kind="textField" uuid="d1000001-0000-4000-8000-000000000008" x="440" y="60" width="105" height="18" forecolor="#006699" fontName="SansSerif" fontSize="10.5" pattern="€#,##0.00" bold="true" hTextAlign="Right" vTextAlign="Middle">
 			<expression><![CDATA[$F{MONTO_TOTAL}]]></expression>
 		</element>
 	</summary>
 	<noData height="60">
-		<element kind="staticText" uuid="e1000001-0000-4000-8000-000000000001" x="0" y="15" width="555" height="30" forecolor="#CC0000" fontName="SansSerif" fontSize="12.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
-			<text><![CDATA[No se encontraron datos para el número de factura indicado.]]></text>
+		<element kind="staticText" uuid="d1000001-0000-4000-8000-000000000099" x="0" y="15" width="555" height="30" forecolor="#CC0000" fontName="SansSerif" fontSize="12.0" bold="true" hTextAlign="Center" vTextAlign="Middle">
+			<text><![CDATA[No se encontraron datos para la factura indicada.]]></text>
 		</element>
 	</noData>
 </jasperReport>
